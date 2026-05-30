@@ -1,0 +1,207 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ─── Brand font-size scale ────────────────────────────────────────────────── */
+@theme {
+  --text-display: clamp(3.5rem, 8vw, 9rem);
+  --text-hero: clamp(2rem, 4vw, 5rem);
+  --text-title: clamp(1.25rem, 2.5vw, 2rem);
+  --text-lead: clamp(1rem, 1.4vw, 1.2rem);
+  --text-label: 0.6875rem;
+  --leading-display: 0.95;
+  --leading-hero: 1.05;
+}
+
+/* ─── Tailwind token → CSS var mappings ────────────────────────────────────── */
+@theme inline {
+  /* Typography */
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-cormorant);
+  --font-mono: var(--font-geist-mono);
+
+  /* shadcn semantic colors */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+
+  /* ── Brand palette — creates bg-gold, text-gold, border-gold, etc. ────── */
+  --color-obsidian: #0a0a0a;
+  --color-carbon: #111111;
+  --color-graphite: #1a1a1a;
+  --color-fog: #222222;
+  --color-platinum: #c0c0c0;
+  --color-silver: #e8e8e8;
+  --color-gold: #c9a84c;
+  --color-gold-light: #e8c97a;
+  --color-ivory: #f5f0e8;
+}
+
+/* ─── Dark theme — permanent, no class toggle needed ────────────────────────  */
+:root {
+  --background: #0a0a0a;
+  --foreground: #e8e8e8;
+  --card: #111111;
+  --card-foreground: #e8e8e8;
+  --popover: #111111;
+  --popover-foreground: #e8e8e8;
+  --primary: #c9a84c;
+  --primary-foreground: #0a0a0a;
+  --secondary: #1a1a1a;
+  --secondary-foreground: #e8e8e8;
+  --muted: #1a1a1a;
+  --muted-foreground: #c0c0c0;
+  --accent: #1a1a1a;
+  --accent-foreground: #e8e8e8;
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #222222;
+  --input: #1a1a1a;
+  --ring: #c9a84c;
+  --radius: 0.5rem;
+}
+
+/* ─── Base layer ────────────────────────────────────────────────────────────── */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    @apply antialiased;
+  }
+
+  body {
+    @apply bg-obsidian text-silver font-sans;
+    font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+  }
+
+  /* Smooth focus rings using brand gold */
+  :focus-visible {
+    outline: 1px solid #c9a84c;
+    outline-offset: 3px;
+  }
+
+  /* Selection color */
+  ::selection {
+    background: rgba(201, 168, 76, 0.2);
+    color: #e8e8e8;
+  }
+
+  /* ── Form input base style ────────────────────────────────────────────── */
+  input,
+  textarea,
+  select {
+    @apply bg-transparent text-silver placeholder:text-platinum/40;
+  }
+}
+
+/* ─── Full-page scroll mode (home page only) ───────────────────────────────── */
+
+/*
+ * The scroll container: position:fixed covers the full viewport.
+ * It owns the scroll context so snap works reliably regardless of
+ * the parent flex/grid layout. The sticky header (z-40) sits above it.
+ */
+.fullpage-scroll-container {
+  position: fixed;
+  inset: 0;
+  overflow-y: scroll;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  z-index: 1; /* above body bg, below header (z-40) */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.fullpage-scroll-container::-webkit-scrollbar {
+  display: none;
+}
+
+/* Gallery uses a plain fixed overlay (no snap) — hide its scrollbar too */
+.gallery-overlay::-webkit-scrollbar {
+  display: none;
+}
+
+/* Each snap section inside the container */
+.snap-section {
+  height: 100svh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  /* Allow internal scroll when content overflows on small screens */
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  /* Hide internal scrollbar — still scrollable via touch/keyboard */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.snap-section::-webkit-scrollbar {
+  display: none;
+}
+
+/* Mobile-specific: reduce snap strictness slightly so sections never trap users */
+@media (max-width: 768px) {
+  .fullpage-scroll-container {
+    scroll-snap-type: y proximity;
+  }
+}
+
+/* Header: always show backdrop blur in fullpage mode since window.scrollY = 0 */
+html.fullpage-active header {
+  background-color: rgba(10, 10, 10, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom-color: rgba(75, 75, 75, 0.5);
+}
+
+
+/* ─── Utility: letterpress-style text for display headings ─────────────────── */
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  /* Thin gold divider line */
+  .divider-gold {
+    @apply border-t border-gold/30;
+  }
+
+  /* Input underline-only focus style */
+  .input-underline {
+    @apply border-0 border-b border-fog rounded-none px-0 bg-transparent
+           focus:border-gold focus:ring-0 transition-colors duration-300;
+  }
+}
